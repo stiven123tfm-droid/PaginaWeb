@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tienda Online</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f4f4f4;
+    }
+    header {
+      background-color: #007BFF;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    h1 { margin: 0; }
+    main { padding: 20px; }
+    form {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background-color: #218838; }
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .producto {
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .producto img {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    .precio {
+      font-weight: bold;
+      color: #e63946;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 Mi Tienda Online</h1>
+</header>
+
+<main>
+  <form id="form-producto">
+    <input type="text" id="nombre" placeholder="Nombre del producto" required>
+    <input type="number" id="precio" placeholder="Precio" required>
+    <input type="file" id="imagen" accept="image/*" required>
+    <button type="submit">Agregar producto</button>
+  </form>
+
+  <div class="productos" id="lista-productos">
+    <!-- Aquí aparecerán los productos -->
+  </div>
+</main>
+
+<script>
+  const form = document.getElementById("form-producto");
+  const lista = document.getElementById("lista-productos");
+
+  // Guardar en LocalStorage para que no se borren
+  let productos = JSON.parse(localStorage.getItem("productos")) || [];
+  renderProductos();
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const nombre = document.getElementById("nombre").value;
+    const precio = document.getElementById("precio").value;
+    const imagen = document.getElementById("imagen").files[0];
+
+    if (imagen) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const nuevoProducto = {
+          nombre,
+          precio,
+          imagen: event.target.result
+        };
+        productos.push(nuevoProducto);
+        localStorage.setItem("productos", JSON.stringify(productos));
+        renderProductos();
+      };
+      reader.readAsDataURL(imagen);
+    }
+
+    form.reset();
+  });
+
+  function renderProductos() {
+    lista.innerHTML = "";
+    productos.forEach(p => {
+      const card = document.createElement("div");
+      card.classList.add("producto");
+      card.innerHTML = `
+        <img src="${p.imagen}" alt="${p.nombre}">
+        <h3>${p.nombre}</h3>
+        <p class="precio">$${p.precio}</p>
+      `;
+      lista.appendChild(card);
+    });
+  }
+</script>
+
+</body>
+</html>
